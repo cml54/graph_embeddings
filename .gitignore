@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# framework-specific — see DESIGN.md § Test datasets / Training / Export
+data/.cache/
+checkpoints/
+output/
+*.log

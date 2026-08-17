@@ -1,0 +1,46 @@
+# transe_fb15k237.yaml — see DESIGN.md § Configuration and § Test datasets
+# (dataset 5: benchmark/demo, run by hand).
+data:
+  path: ./data/fb15k237.pt        # torch.save'd PyG Data / HeteroData
+  node_mapping_path: ./data/entity_ids.json    # optional, for export
+  relation_mapping_path: ./data/relation_ids.json
+  split:
+    train: 0.8
+    val: 0.1
+    test: 0.1
+    seed: 42
+
+dataloader:
+  batch_size: 1024
+  shuffle: true
+  num_workers: 4
+  negative_sampling:
+    num_negatives: 1
+    corrupt: both              # head | tail | both
+
+model:
+  name: transe
+  params:
+    embedding_dim: 128
+    p_norm: 1
+    margin: 1.0
+
+training:
+  epochs: 100
+  optimizer: {name: adam, lr: 0.01, weight_decay: 0.0}
+  early_stopping: {patience: 10, metric: val_mrr}
+  device: cuda                 # cuda | cpu | auto — see Configuration
+  seed: 42
+  checkpoint_dir: ./checkpoints
+  log_every: 10
+
+evaluation:
+  metrics: [mrr, hits@1, hits@3, hits@10]
+  filtered: true             # standard filtered protocol; false = raw ranking
+  eval_every: 5
+  eval_batch_size: 512       # candidate entities scored per forward pass during ranking
+
+output:
+  dir: ./output
+  formats: [pt, csv]
+  save_relation_embeddings: true
